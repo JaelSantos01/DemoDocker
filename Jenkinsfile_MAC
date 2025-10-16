@@ -1,0 +1,51 @@
+pipeline{
+    agent any
+
+    //Etapa para parar los servicios
+    stage('Parando los servicios') {
+        steps {
+            sh '''
+                docker compose -p demo || true
+            '''
+        }
+    }
+
+    //Etapa para eliminar imágenes anteriores (anitguas)
+    stage('Eliminando imágenes anteriores'){
+        steps {
+            sh '''
+                IMAGENES
+            '''
+        }
+    }
+
+    //Etapa para descargar la actualización del repo
+    stage('Descargando actualización'){
+        steps {
+            checkout scm
+        }
+    }
+
+    //Etapa para construir y desplegar
+    stage('Construyendo y desplegando'){
+        steps {
+            sh '''
+                docker compose up --build -d
+            '''
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline ejecutado con éxito'
+        }
+
+        failure {
+            echo 'Ocurrió un error en la ejecución del pipeline'
+        }
+
+        always {
+            echo 'Pipeline finalizado'
+        }
+    }
+}
